@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, BookmarkPlus, Dices, Download } from 'lucide-react';
 import type { LoteriaEngineClient } from '../lib/engine';
 import { downloadCsv } from '../lib/csv';
@@ -41,6 +41,14 @@ export const GeradorTab: React.FC<GeradorTabProps> = ({
   const [aviso, setAviso] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    setJogos([]);
+    setTentativas(null);
+    setAviso(null);
+    setErro(null);
+    setFeedback(null);
+  }, [modalidade]);
 
   const savedKeys = useMemo(() => {
     return new Set(

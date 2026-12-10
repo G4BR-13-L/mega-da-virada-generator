@@ -81,7 +81,7 @@ export const HeuristicasPanel: React.FC<HeuristicasPanelProps> = ({
       <div className="grid gap-2.5 sm:grid-cols-2">
         {infos.map((info) => {
           const cfg = getConfig(info);
-          const hasTolerance = info.tolerancia_padrao !== null;
+          const hasTolerance = info.tolerancia_padrao != null;
 
           return (
             <div

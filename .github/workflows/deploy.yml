@@ -47,8 +47,8 @@ jobs:
       - name: Compile Rust library to WebAssembly
         run: npm run build:wasm
 
-      - name: Run frontend unit tests
-        run: npm test
+      - name: Run frontend typecheck and unit tests
+        run: npx tsc --noEmit && npm test
 
       - name: Build static Astro site
         env:

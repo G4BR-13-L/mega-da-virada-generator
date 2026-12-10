@@ -65,25 +65,33 @@ pub fn generate_mega_sena(
     let mut seen_masks = HashSet::with_capacity(quantidade);
     let mut jogos = Vec::with_capacity(quantidade);
     let mut tentativas_totais = 0usize;
+    let mut consecutive_misses = 0usize;
 
-    while jogos.len() < quantidade && tentativas_totais < max_attempts {
+    while jogos.len() < quantidade
+        && tentativas_totais < max_attempts
+        && consecutive_misses < MAX_ATTEMPTS_PER_GAME
+    {
         tentativas_totais += 1;
         let sample = (1u8..=60u8).choose_multiple(&mut rng, 6);
         let arr: [u8; 6] = sample.try_into().expect("6 numbers sampled");
         let candidate = MegaSena::from_sorted(0, String::new(), arr)?;
 
         if seen_masks.contains(&candidate.bitmask) {
+            consecutive_misses += 1;
             continue;
         }
         if pipeline.run(&candidate) {
             seen_masks.insert(candidate.bitmask);
             jogos.push(GeneratedGame::from(&candidate));
+            consecutive_misses = 0;
+        } else {
+            consecutive_misses += 1;
         }
     }
 
     let aviso = if jogos.len() < quantidade {
         Some(format!(
-            "Limite de {max_attempts} tentativas atingido ({} de {quantidade} jogos gerados). Tente relaxar alguma heurística ou aumentar a tolerância de colisão.",
+            "Limite de tentativas sem sucesso atingido ({} de {quantidade} jogos gerados após {tentativas_totais} tentativas). Tente relaxar alguma heurística ou aumentar a tolerância de colisão.",
             jogos.len()
         ))
     } else {
@@ -114,25 +122,33 @@ pub fn generate_lotofacil(
     let mut seen_masks = HashSet::with_capacity(quantidade);
     let mut jogos = Vec::with_capacity(quantidade);
     let mut tentativas_totais = 0usize;
+    let mut consecutive_misses = 0usize;
 
-    while jogos.len() < quantidade && tentativas_totais < max_attempts {
+    while jogos.len() < quantidade
+        && tentativas_totais < max_attempts
+        && consecutive_misses < MAX_ATTEMPTS_PER_GAME
+    {
         tentativas_totais += 1;
         let sample = (1u8..=25u8).choose_multiple(&mut rng, 15);
         let arr: [u8; 15] = sample.try_into().expect("15 numbers sampled");
         let candidate = Lotofacil::from_sorted(0, String::new(), arr)?;
 
         if seen_masks.contains(&candidate.bitmask) {
+            consecutive_misses += 1;
             continue;
         }
         if pipeline.run(&candidate) {
             seen_masks.insert(candidate.bitmask);
             jogos.push(GeneratedGame::from(&candidate));
+            consecutive_misses = 0;
+        } else {
+            consecutive_misses += 1;
         }
     }
 
     let aviso = if jogos.len() < quantidade {
         Some(format!(
-            "Limite de {max_attempts} tentativas atingido ({} de {quantidade} jogos gerados). Tente relaxar alguma heurística ou aumentar a tolerância de colisão.",
+            "Limite de tentativas sem sucesso atingido ({} de {quantidade} jogos gerados após {tentativas_totais} tentativas). Tente relaxar alguma heurística ou aumentar a tolerância de colisão.",
             jogos.len()
         ))
     } else {
@@ -183,6 +199,26 @@ mod tests {
             tolerancia: Some(1),
         }];
         let out = generate_mega_sena(&hist, 1, Some(&cfg)).unwrap();
+        assert_eq!(out.jogos.len(), 0);
+        assert_eq!(out.tentativas_totais, MAX_ATTEMPTS_PER_GAME);
+        assert!(out.aviso.is_some());
+    }
+
+    #[test]
+    fn stops_at_consecutive_miss_cap_even_for_large_quantidade() {
+        let hist: Vec<MegaSena> = (0..10)
+            .map(|i| {
+                let base = (i * 6 + 1) as u8;
+                MegaSena::from_slice(&[base, base + 1, base + 2, base + 3, base + 4, base + 5])
+                    .unwrap()
+            })
+            .collect();
+        let cfg = vec![HeuristicConfig {
+            id: "colisao_historico".into(),
+            enabled: true,
+            tolerancia: Some(1),
+        }];
+        let out = generate_mega_sena(&hist, 50, Some(&cfg)).unwrap();
         assert_eq!(out.jogos.len(), 0);
         assert_eq!(out.tentativas_totais, MAX_ATTEMPTS_PER_GAME);
         assert!(out.aviso.is_some());

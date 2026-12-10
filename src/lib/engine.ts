@@ -43,7 +43,7 @@ export function resetLoteriaEngineCache(): void {
 export function initLoteriaEngine(): Promise<LoteriaEngineClient> {
   if (enginePromise) return enginePromise;
 
-  enginePromise = (async () => {
+  enginePromise = (async (): Promise<LoteriaEngineClient> => {
     const base = import.meta.env.BASE_URL ?? '/';
     const megaUrl = resolveAssetUrl(base, 'data/mega-sena.json');
     const lfUrl = resolveAssetUrl(base, 'data/lotofacil.json');

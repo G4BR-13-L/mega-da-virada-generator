@@ -37,3 +37,23 @@ export function parseNumbersInput(raw: string, min: number, max: number): ParseN
 
   return { numbers, invalidTokens, duplicates };
 }
+
+const MAX_U32 = 4_294_967_295;
+
+export function parseConcursoFilter(raw: string): {
+  value: number | null;
+  error?: string;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { value: null };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return { value: null, error: 'Informe um número de concurso válido (inteiro positivo).' };
+  }
+  const num = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(num) || num < 1 || num > MAX_U32) {
+    return { value: null, error: 'Número do concurso deve ser maior que zero.' };
+  }
+  return { value: num };
+}

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { LoteriaEngineClient } from '../lib/engine';
-import { parseNumbersInput } from '../lib/parseNumbers';
-import type { Modalidade, ModalityStats } from '../lib/types';
+import { parseConcursoFilter, parseNumbersInput } from '../lib/parseNumbers';
+import type { Modalidade, ModalityStats, SearchResult } from '../lib/types';
 
 interface HistoricoTabProps {
   engine: LoteriaEngineClient;
@@ -28,21 +28,37 @@ export const HistoricoTab: React.FC<HistoricoTabProps> = ({
 
   const maxNumber = modalidade === 'mega-sena' ? 60 : 25;
 
-  const result = useMemo(() => {
-    const concursoNum = concursoInput.trim()
-      ? Number.parseInt(concursoInput.trim(), 10)
-      : null;
+  const { result, filterError } = useMemo((): {
+    result: SearchResult;
+    filterError: string | null;
+  } => {
+    const parsedConcurso = parseConcursoFilter(concursoInput);
+    if (parsedConcurso.error) {
+      return {
+        result: { total: 0, page: 1, page_size: PAGE_SIZE, items: [] },
+        filterError: parsedConcurso.error,
+      };
+    }
+
     const parsedDezenas = dezenasInput.trim()
       ? parseNumbersInput(dezenasInput, 1, maxNumber).numbers
       : [];
 
-    return engine.buscarHistorico(modalidade, {
-      concurso: concursoNum && !Number.isNaN(concursoNum) ? concursoNum : null,
-      data: dataInput.trim() || null,
-      dezenas: parsedDezenas,
-      page,
-      page_size: PAGE_SIZE,
-    });
+    try {
+      const data = engine.buscarHistorico(modalidade, {
+        concurso: parsedConcurso.value,
+        data: dataInput.trim() || null,
+        dezenas: parsedDezenas,
+        page,
+        page_size: PAGE_SIZE,
+      });
+      return { result: data, filterError: null };
+    } catch (err) {
+      return {
+        result: { total: 0, page: 1, page_size: PAGE_SIZE, items: [] },
+        filterError: err instanceof Error ? err.message : String(err),
+      };
+    }
   }, [engine, modalidade, concursoInput, dataInput, dezenasInput, page, maxNumber]);
 
   const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
@@ -123,6 +139,12 @@ export const HistoricoTab: React.FC<HistoricoTabProps> = ({
           />
         </div>
       </div>
+
+      {filterError && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-200">
+          {filterError}
+        </div>
+      )}
 
       <div className="flex items-center justify-between text-xs text-slate-400">
         <span className="inline-flex items-center gap-1.5">
