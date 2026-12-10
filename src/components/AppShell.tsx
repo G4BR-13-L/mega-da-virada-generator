@@ -13,14 +13,26 @@ import {
   resetLoteriaEngineCache,
   type LoteriaEngineClient,
 } from '../lib/engine';
-import { loadSavedGames } from '../lib/storage';
+import {
+  clearSavedGames,
+  deleteSavedGame,
+  loadSavedGames,
+  saveGames,
+  updateSavedGameNote,
+} from '../lib/storage';
 import type {
+  GameOrigin,
   HeuristicConfig,
   HeuristicInfo,
   Modalidade,
   ModalityStats,
   SavedGame,
 } from '../lib/types';
+import { DesdobramentoTab } from './DesdobramentoTab';
+import { GeradorTab } from './GeradorTab';
+import { HistoricoTab } from './HistoricoTab';
+import { MeusJogosTab } from './MeusJogosTab';
+import { VerificadorTab } from './VerificadorTab';
 
 export type TabId = 'gerador' | 'verificador' | 'historico' | 'desdobramento' | 'salvos';
 
@@ -100,6 +112,15 @@ export default function AppShell() {
     }
   };
 
+  const handleSaveBatch = useCallback(
+    (items: Array<{ modalidade: Modalidade; numeros: number[]; origem: GameOrigin }>) => {
+      const res = saveGames(items);
+      setSavedGames(res.saved);
+      return { addedCount: res.addedCount, error: res.error };
+    },
+    []
+  );
+
   const handleVerifyFromSaved = (mod: Modalidade, numeros: number[]) => {
     setModalidade(mod);
     setVerifierSeed([...numeros]);
@@ -115,6 +136,11 @@ export default function AppShell() {
     if (!engine) return null;
     return engine.estatisticas(modalidade);
   }, [engine, modalidade]);
+
+  const activeConfigs = configsByModality[modalidade];
+  const handleConfigsChange = (next: HeuristicConfig[]) => {
+    setConfigsByModality((prev) => ({ ...prev, [modalidade]: next }));
+  };
 
   const isMega = modalidade === 'mega-sena';
 
@@ -240,17 +266,61 @@ export default function AppShell() {
         )}
 
         {!loading && !error && engine && (
-          <div className="space-y-4">
-            <p className="text-sm text-slate-400">
-              Motor pronto ({heuristicInfos.length} heurísticas carregadas para {modalidade}).
-            </p>
-            <span className="hidden">{String(verifierSeed?.length ?? 0)}</span>
-            <button
-              type="button"
-              className="hidden"
-              onClick={() => handleVerifyFromSaved(modalidade, [])}
-            />
-          </div>
+          <>
+            {activeTab === 'gerador' && (
+              <GeradorTab
+                engine={engine}
+                modalidade={modalidade}
+                heuristicInfos={heuristicInfos}
+                configs={activeConfigs}
+                onConfigsChange={handleConfigsChange}
+                savedGames={savedGames}
+                onSaveGames={handleSaveBatch}
+              />
+            )}
+
+            {activeTab === 'verificador' && (
+              <VerificadorTab
+                engine={engine}
+                modalidade={modalidade}
+                configs={activeConfigs}
+                initialNumbers={verifierSeed}
+                onClearInitial={() => setVerifierSeed(null)}
+                onSaveGame={(mod, numeros) =>
+                  handleSaveBatch([{ modalidade: mod, numeros, origem: 'verificador' }])
+                }
+              />
+            )}
+
+            {activeTab === 'historico' && (
+              <HistoricoTab engine={engine} modalidade={modalidade} stats={stats} />
+            )}
+
+            {activeTab === 'desdobramento' && (
+              <DesdobramentoTab
+                engine={engine}
+                modalidade={modalidade}
+                heuristicInfos={heuristicInfos}
+                configs={activeConfigs}
+                onConfigsChange={handleConfigsChange}
+                savedGames={savedGames}
+                onSaveGames={handleSaveBatch}
+              />
+            )}
+
+            {activeTab === 'salvos' && (
+              <MeusJogosTab
+                savedGames={savedGames}
+                onDelete={(id) => setSavedGames(deleteSavedGame(id))}
+                onUpdateNote={(id, nota) => setSavedGames(updateSavedGameNote(id, nota))}
+                onClearAll={() => {
+                  clearSavedGames();
+                  setSavedGames([]);
+                }}
+                onVerify={handleVerifyFromSaved}
+              />
+            )}
+          </>
         )}
       </main>
 
