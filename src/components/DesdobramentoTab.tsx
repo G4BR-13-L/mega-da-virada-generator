@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   BookmarkPlus,
   ChevronLeft,
   ChevronRight,
@@ -54,7 +55,7 @@ export const DesdobramentoTab: React.FC<DesdobramentoTabProps> = ({
   onSaveGames,
 }) => {
   const minPool = modalidade === 'mega-sena' ? 7 : 16;
-  const maxPool = modalidade === 'mega-sena' ? 15 : 20;
+  const maxPool = 24;
   const k = modalidade === 'mega-sena' ? 6 : 15;
 
   const [selected, setSelected] = useState<number[]>([]);
@@ -192,6 +193,11 @@ export const DesdobramentoTab: React.FC<DesdobramentoTabProps> = ({
                 {expectedCombos.toLocaleString('pt-BR')}
               </strong>
             </p>
+            {expectedCombos > 10_000 && (
+              <p className="text-xs text-amber-300/90">
+                Desdobramento grande ({expectedCombos.toLocaleString('pt-BR')} combinações) — pode levar alguns instantes; ativar o filtro de heurísticas reduz bastante o volume retornado.
+              </p>
+            )}
             <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
@@ -244,6 +250,12 @@ export const DesdobramentoTab: React.FC<DesdobramentoTabProps> = ({
 
       {output && (
         <div className="space-y-3">
+          {output.aviso && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/30 p-3.5 text-sm text-amber-200">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
+              <p>{output.aviso}</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-300">
               Aprovadas:{' '}

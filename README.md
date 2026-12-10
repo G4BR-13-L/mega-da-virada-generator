@@ -11,7 +11,7 @@ Suporta **Mega-Sena (Mega da Virada)** e **Lotofácil**, rodando 100% no navegad
 - **Gerador de Jogos (`1` a `500`):** gera combinações únicas com seleção individual de heurísticas ECS e ajuste da tolerância de anti-colisão histórica (bitmask `POPCNT`).
 - **Verificador de Jogo:** volante interativo + entrada rápida de texto para conferir se uma combinação já foi sorteada, quantas premiações parciais históricas teria atingido (Quina/Quadra; 11–14 pts) e o diagnóstico em cada heurística.
 - **Busca no Histórico:** consulta concursos anteriores por número, trecho de data ou dezenas contidas, com paginação e estatísticas.
-- **Desdobramento / Comutação:** selecione `7–15` dezenas na Mega-Sena (ou `16–20` na Lotofácil) para gerar todas as combinações `C(n, k)`, com filtro opcional pelas heurísticas ativas.
+- **Desdobramento / Comutação:** selecione `7–24` dezenas na Mega-Sena (ou `16–24` na Lotofácil) para gerar todas as combinações `C(n, k)`, com filtro opcional pelas heurísticas ativas.
 - **Meus Jogos (`localStorage`):** salve, adicione notas, filtre por modalidade, verifique novamente ou remova jogos localmente no navegador.
 - **Exportação CSV:** download instantâneo compatível com Excel e Google Sheets (UTF-8 com BOM).
 

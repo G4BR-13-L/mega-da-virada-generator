@@ -85,6 +85,7 @@ export interface DesdobramentoOutput {
   total_combinacoes: number;
   total_aprovadas: number;
   jogos: GeneratedGame[];
+  aviso?: string | null;
 }
 
 export interface SavedGame {

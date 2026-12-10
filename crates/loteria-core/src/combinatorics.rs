@@ -5,15 +5,17 @@ use crate::heuristics::{HeuristicConfig, build_lotofacil_pipeline, build_mega_se
 use crate::model::{Lotofacil, MegaSena};
 
 pub const MEGA_DESDOBRAMENTO_MIN: usize = 7;
-pub const MEGA_DESDOBRAMENTO_MAX: usize = 15;
+pub const MEGA_DESDOBRAMENTO_MAX: usize = 24;
 pub const LF_DESDOBRAMENTO_MIN: usize = 16;
-pub const LF_DESDOBRAMENTO_MAX: usize = 20;
+pub const LF_DESDOBRAMENTO_MAX: usize = 24;
+pub const MAX_RETURNED_COMBINATIONS: usize = 150_000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DesdobramentoOutput {
     pub total_combinacoes: usize,
     pub total_aprovadas: usize,
     pub jogos: Vec<GeneratedGame>,
+    pub aviso: Option<String>,
 }
 
 fn validate_pool(numeros: &[u8], min_len: usize, max_len: usize, max_val: u8) -> Result<Vec<u8>, String> {
@@ -82,6 +84,7 @@ pub fn desdobrar_mega_sena(
     };
 
     let mut total_combinacoes = 0usize;
+    let mut total_aprovadas = 0usize;
     let mut jogos = Vec::new();
 
     for_each_combination(&pool, 6, |combo| {
@@ -89,14 +92,26 @@ pub fn desdobrar_mega_sena(
         let arr: [u8; 6] = combo.try_into().expect("6 numbers");
         let game = MegaSena::from_sorted(0, String::new(), arr).expect("validated pool");
         if pipeline.as_ref().is_none_or(|p| p.run(&game)) {
-            jogos.push(GeneratedGame::from(&game));
+            total_aprovadas += 1;
+            if jogos.len() < MAX_RETURNED_COMBINATIONS {
+                jogos.push(GeneratedGame::from(&game));
+            }
         }
     });
 
+    let aviso = if total_aprovadas > MAX_RETURNED_COMBINATIONS {
+        Some(format!(
+            "Foram aprovadas {total_aprovadas} combinações. Exibindo as primeiras {MAX_RETURNED_COMBINATIONS} para manter o navegador responsivo — ative o filtro de heurísticas para reduzir o volume."
+        ))
+    } else {
+        None
+    };
+
     Ok(DesdobramentoOutput {
         total_combinacoes,
-        total_aprovadas: jogos.len(),
+        total_aprovadas,
         jogos,
+        aviso,
     })
 }
 
@@ -114,6 +129,7 @@ pub fn desdobrar_lotofacil(
     };
 
     let mut total_combinacoes = 0usize;
+    let mut total_aprovadas = 0usize;
     let mut jogos = Vec::new();
 
     for_each_combination(&pool, 15, |combo| {
@@ -121,14 +137,26 @@ pub fn desdobrar_lotofacil(
         let arr: [u8; 15] = combo.try_into().expect("15 numbers");
         let game = Lotofacil::from_sorted(0, String::new(), arr).expect("validated pool");
         if pipeline.as_ref().is_none_or(|p| p.run(&game)) {
-            jogos.push(GeneratedGame::from(&game));
+            total_aprovadas += 1;
+            if jogos.len() < MAX_RETURNED_COMBINATIONS {
+                jogos.push(GeneratedGame::from(&game));
+            }
         }
     });
 
+    let aviso = if total_aprovadas > MAX_RETURNED_COMBINATIONS {
+        Some(format!(
+            "Foram aprovadas {total_aprovadas} combinações. Exibindo as primeiras {MAX_RETURNED_COMBINATIONS} para manter o navegador responsivo — ative o filtro de heurísticas para reduzir o volume."
+        ))
+    } else {
+        None
+    };
+
     Ok(DesdobramentoOutput {
         total_combinacoes,
-        total_aprovadas: jogos.len(),
+        total_aprovadas,
         jogos,
+        aviso,
     })
 }
 
@@ -153,7 +181,12 @@ mod tests {
     #[test]
     fn desdobrar_mega_sena_validates_bounds_and_duplicates() {
         assert!(desdobrar_mega_sena(&[], &[1, 2, 3, 4, 5, 6], false, None).is_err());
-        let too_many: Vec<u8> = (1..=16).collect();
+        let valid_24: Vec<u8> = (1..=24).collect();
+        let out24 = desdobrar_mega_sena(&[], &valid_24, false, None).unwrap();
+        assert_eq!(out24.total_combinacoes, 134_596);
+        assert_eq!(out24.jogos.len(), 134_596);
+        assert!(out24.aviso.is_none());
+        let too_many: Vec<u8> = (1..=25).collect();
         assert!(desdobrar_mega_sena(&[], &too_many, false, None).is_err());
         assert!(desdobrar_mega_sena(&[], &[1, 1, 10, 20, 30, 40, 50], false, None).is_err());
         assert!(desdobrar_mega_sena(&[], &[0, 10, 20, 30, 40, 50, 61], false, None).is_err());
@@ -176,7 +209,7 @@ mod tests {
 
         let too_few: Vec<u8> = (1..=15).collect();
         assert!(desdobrar_lotofacil(&[], &too_few, false, None).is_err());
-        let too_many: Vec<u8> = (1..=21).collect();
+        let too_many: Vec<u8> = (1..=25).collect();
         assert!(desdobrar_lotofacil(&[], &too_many, false, None).is_err());
     }
 }
