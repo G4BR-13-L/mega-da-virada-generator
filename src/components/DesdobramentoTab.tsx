@@ -6,10 +6,12 @@ import {
   ChevronRight,
   Download,
   Layers,
+  Shuffle,
   Trash2,
 } from 'lucide-react';
 import { downloadCsv } from '../lib/csv';
 import type { LoteriaEngineClient } from '../lib/engine';
+import { pickRandomNumbers } from '../lib/parseNumbers';
 import type {
   DesdobramentoOutput,
   HeuristicConfig,
@@ -55,7 +57,8 @@ export const DesdobramentoTab: React.FC<DesdobramentoTabProps> = ({
   onSaveGames,
 }) => {
   const minPool = modalidade === 'mega-sena' ? 7 : 16;
-  const maxPool = 24;
+  const maxPool = modalidade === 'mega-sena' ? 24 : 20;
+  const maxNumber = modalidade === 'mega-sena' ? 60 : 25;
   const k = modalidade === 'mega-sena' ? 6 : 15;
 
   const [selected, setSelected] = useState<number[]>([]);
@@ -159,19 +162,38 @@ export const DesdobramentoTab: React.FC<DesdobramentoTabProps> = ({
               Selecione entre {minPool} e {maxPool} dezenas para gerar todas as combinações de {k} números
             </p>
           </div>
-          {selected.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
-                setSelected([]);
+                setSelected(pickRandomNumbers(maxPool, maxNumber));
                 setOutput(null);
+                setErro(null);
+                setFeedback(null);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                modalidade === 'mega-sena'
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-300 hover:bg-fuchsia-500/25'
+              }`}
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              Limpar ({selected.length})
+              <Shuffle className="h-3.5 w-3.5" />
+              Sortear {maxPool} aleatórios
             </button>
-          )}
+            {selected.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelected([]);
+                  setOutput(null);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Limpar ({selected.length})
+              </button>
+            )}
+          </div>
         </div>
 
         <Volante

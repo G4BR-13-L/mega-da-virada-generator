@@ -7,7 +7,7 @@ use crate::model::{Lotofacil, MegaSena};
 pub const MEGA_DESDOBRAMENTO_MIN: usize = 7;
 pub const MEGA_DESDOBRAMENTO_MAX: usize = 24;
 pub const LF_DESDOBRAMENTO_MIN: usize = 16;
-pub const LF_DESDOBRAMENTO_MAX: usize = 24;
+pub const LF_DESDOBRAMENTO_MAX: usize = 20;
 pub const MAX_RETURNED_COMBINATIONS: usize = 150_000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -209,7 +209,7 @@ mod tests {
 
         let too_few: Vec<u8> = (1..=15).collect();
         assert!(desdobrar_lotofacil(&[], &too_few, false, None).is_err());
-        let too_many: Vec<u8> = (1..=25).collect();
+        let too_many: Vec<u8> = (1..=21).collect();
         assert!(desdobrar_lotofacil(&[], &too_many, false, None).is_err());
     }
 }

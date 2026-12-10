@@ -57,3 +57,13 @@ export function parseConcursoFilter(raw: string): {
   }
   return { value: num };
 }
+
+export function pickRandomNumbers(count: number, maxNumber: number): number[] {
+  const safeCount = Math.max(0, Math.min(count, maxNumber));
+  const pool = Array.from({ length: maxNumber }, (_, idx) => idx + 1);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, safeCount).sort((a, b) => a - b);
+}
