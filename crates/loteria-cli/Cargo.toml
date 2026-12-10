@@ -15,6 +15,10 @@ path = "src/bin/cli.rs"
 name = "api"
 path = "src/bin/api.rs"
 
+[[bin]]
+name = "export-data"
+path = "src/bin/export_data.rs"
+
 [dependencies]
 loteria-core = { path = "../loteria-core" }
 anyhow = "1.0.100"
