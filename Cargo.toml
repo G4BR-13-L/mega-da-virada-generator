@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/loteria-core",
+    "crates/loteria-wasm",
     "crates/loteria-cli",
 ]
 
