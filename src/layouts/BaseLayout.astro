@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Mega da Virada R$ 1 Bilhão — Gerador & Analisador Rust/WASM',
+  description = 'Gere jogos com heurísticas estatísticas em Rust/WebAssembly, verifique se seu jogo já foi sorteado, consulte o histórico completo e faça desdobramentos da Mega-Sena e Lotofácil.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23059669' stroke='%23fbbf24' stroke-width='6'/><text x='50' y='64' font-size='42' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>60</text></svg>" />
+  </head>
+  <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+    <slot />
+  </body>
+</html>
