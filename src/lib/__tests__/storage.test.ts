@@ -8,10 +8,38 @@ import {
   updateSavedGameNote,
 } from '../storage';
 
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
+
 describe('storage', () => {
   beforeEach(() => {
-    localStorage.clear();
     vi.restoreAllMocks();
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: createMemoryStorage(),
+      configurable: true,
+      writable: true,
+    });
   });
 
   it('saves, deduplicates, updates note, deletes, and clears games', () => {
@@ -29,7 +57,13 @@ describe('storage', () => {
     const afterDelete = deleteSavedGame(r1.saved[0].id);
     expect(afterDelete).toHaveLength(0);
 
-    saveGames([{ modalidade: 'lotofacil', numeros: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], origem: 'verificador' }]);
+    saveGames([
+      {
+        modalidade: 'lotofacil',
+        numeros: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        origem: 'verificador',
+      },
+    ]);
     clearSavedGames();
     expect(loadSavedGames()).toEqual([]);
   });
@@ -40,7 +74,7 @@ describe('storage', () => {
   });
 
   it('returns an error message without throwing on QuotaExceededError', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(globalThis.localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     });
     const res = saveGames([

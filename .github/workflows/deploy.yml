@@ -48,7 +48,9 @@ jobs:
         run: npm run build:wasm
 
       - name: Run frontend typecheck and unit tests
-        run: npx tsc --noEmit && npm test
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npx astro sync && npx tsc --noEmit && npm test
 
       - name: Build static Astro site
         env:
